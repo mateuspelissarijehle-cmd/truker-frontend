@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useAuth } from "../../context/useAuth";
 import { api } from "../../services/api";
 import { buscarEnderecoPorCep } from "../../services/viaCep";
-import { formatMoney } from "../../utils/format";
+import { formatMoney, formatKm } from "../../utils/format";
 import { maskCep } from "../../utils/mask";
 import {
   TIPOS_CARGA, TIPOS_CARGA_VISIVEIS, TIPOS_GRAO,
@@ -401,7 +401,7 @@ export function SolicitarFreteScreen({ onNavigate, screenData }) {
               <div className="divider" />
               <div className="info-row"><span className="info-label">Coleta</span><span className="info-value" style={{ fontSize: 12 }}>{composeAddr("origem", addr)}</span></div>
               <div className="info-row"><span className="info-label">Entrega</span><span className="info-value" style={{ fontSize: 12 }}>{composeAddr("dest", addr)}</span></div>
-              <div className="info-row"><span className="info-label">Distância</span><span className="info-value">{calc.distancia_km} km</span></div>
+              <div className="info-row"><span className="info-label">Distância</span><span className="info-value">{formatKm(calc.distancia_km)}</span></div>
               <div className="info-row"><span className="info-label">Duração</span><span className="info-value">{calc.duracao}</span></div>
               <div className="info-row"><span className="info-label">Peso</span><span className="info-value">{form.pesoKg} kg</span></div>
               <div className="divider" />
@@ -631,7 +631,7 @@ export function SolicitarFreteScreen({ onNavigate, screenData }) {
                   <div className="divider" />
                   <div className="info-row"><span className="info-label">Coleta</span><span className="info-value" style={{ fontSize: 12 }}>{addr.origemCidade}/{addr.origemUF}</span></div>
                   <div className="info-row"><span className="info-label">Entrega</span><span className="info-value" style={{ fontSize: 12 }}>{addr.destCidade}/{addr.destUF}</span></div>
-                  <div className="info-row"><span className="info-label">Distância</span><span className="info-value">{calc.distancia_km} km</span></div>
+                  <div className="info-row"><span className="info-label">Distância</span><span className="info-value">{formatKm(calc.distancia_km)}</span></div>
                   <div className="info-row"><span className="info-label">Duração</span><span className="info-value">{calc.duracao}</span></div>
                   <div className="divider" />
                   <div style={{ textAlign: "center", marginBottom: 12 }}>

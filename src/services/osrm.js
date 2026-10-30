@@ -1,9 +1,44 @@
 // Busca a rota real (OSRM, gratuito, sem API key) entre 2 pontos "lng,lat".
 // Retorna a rota (geometry + distance + duration) ou null se falhar.
-export async function buscarRotaOSRM(start, end) {
+//
+// router.project-osrm.org é o servidor público de demonstração: sem garantia
+// de disponibilidade e com limite de uso, então uma falha aqui é esperada de
+// vez em quando (rede de estrada, 429, servidor lento). Por isso: timeout pra
+// não deixar a promise pendurada, 1 nova tentativa e cache em memória -- a Home
+// remonta o mapa quando o GPS chega, e sem cache isso refazia a mesma consulta.
+const TIMEOUT_MS = 8000;
+const TENTATIVAS = 2;
+const LIMITE_CACHE = 30;
+const cache = new Map();
+
+async function consultar(start, end) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
-    const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${start};${end}?overview=full&geometries=geojson`);
+    const r = await fetch(
+      `https://router.project-osrm.org/route/v1/driving/${start};${end}?overview=full&geometries=geojson`,
+      { signal: controller.signal }
+    );
+    if (!r.ok) return null;
     const data = await r.json();
     return data.routes?.[0] || null;
-  } catch { return null; }
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
+export async function buscarRotaOSRM(start, end) {
+  const chave = `${start};${end}`;
+  if (cache.has(chave)) return cache.get(chave);
+  for (let i = 0; i < TENTATIVAS; i++) {
+    try {
+      const rota = await consultar(start, end);
+      if (rota) {
+        if (cache.size >= LIMITE_CACHE) cache.delete(cache.keys().next().value);
+        cache.set(chave, rota);
+        return rota;
+      }
+    } catch { /* timeout/rede: cai na próxima tentativa */ }
+  }
+  return null;
 }

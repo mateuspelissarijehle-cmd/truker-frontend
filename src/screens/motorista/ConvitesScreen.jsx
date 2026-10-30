@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "../../context/useAuth";
 import { api } from "../../services/api";
-import { formatMoney } from "../../utils/format";
+import { formatMoney, formatKm, formatPeso } from "../../utils/format";
 import { TIPOS_CARGA } from "../../data/catalogos";
 import { Loading } from "../../components/Loading";
 import { Avatar } from "../../components/Avatar";
@@ -45,7 +45,7 @@ export function ConvitesScreen({ onNavigate }) {
               <span className="tag-chip">{cargaObj?.icon || "📦"} {cargaObj?.label || f.tipo_carga}</span>
             </div>
             <div style={{ fontSize: 15, fontWeight: 700 }}>{f.origem_cidade || "—"} → {f.dest_cidade || "—"}</div>
-            <div style={{ fontSize: 12, color: "var(--text2)", marginTop: 4 }}>📏 {f.distancia_km} km · ⚖️ {f.peso_tons}t</div>
+            <div style={{ fontSize: 12, color: "var(--text2)", marginTop: 4 }}>📏 {formatKm(f.distancia_km)} · ⚖️ {formatPeso(f.peso_tons)}</div>
           </div>
           <div style={{ textAlign: "right" }}>
             <div className="price">{formatMoney(f.valor_motorista || 0)}</div>

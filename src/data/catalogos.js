@@ -103,3 +103,6 @@ export const TIPOS_DESPESA = [
   { id: "alimentacao", icon: "🍽️", label: "Alimentação" }, { id: "hospedagem", icon: "🏨", label: "Hospedagem" },
   { id: "outro", icon: "📦", label: "Outro" },
 ];
+
+// Nome amigável do tipo de carga (o banco guarda o id, ex: granel_solido).
+export const labelCarga = (id) => TIPOS_CARGA.find(c => c.id === id)?.label || id || "—";

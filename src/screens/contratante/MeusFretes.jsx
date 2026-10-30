@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "../../context/useAuth";
 import { api } from "../../services/api";
-import { formatMoney } from "../../utils/format";
+import { formatMoney, formatKm, formatPeso } from "../../utils/format";
 import { Loading } from "../../components/Loading";
 import { StatusBadge } from "../../components/StatusBadge";
 import { BottomNavContratante } from "../../components/BottomNavContratante";
 import { Avatar } from "../../components/Avatar";
 import { DesktopShell } from "../../components/DesktopShell";
+import { labelCarga } from "../../data/catalogos";
 
 // ─────────────────────────────────────────────
 // MEUS FRETES CONTRATANTE
@@ -58,7 +59,7 @@ export function MeusFretes({ onNavigate }) {
               </div>
             </div>
             <div className="route" style={{ fontSize: 14 }}>{f.origem_cidade || f.origem_endereco || "—"} → {f.dest_cidade || f.dest_endereco || "—"}</div>
-            <div className="meta" style={{ marginTop: 6 }}><span>📦 {f.tipo_carga}</span><span>📏 {f.distancia_km} km</span><span>⚖️ {f.peso_tons}t</span></div>
+            <div className="meta" style={{ marginTop: 6 }}><span>📦 {labelCarga(f.tipo_carga)}</span><span>📏 {formatKm(f.distancia_km)}</span><span>⚖️ {formatPeso(f.peso_tons)}</span></div>
             <div style={{ display: "flex", justifyContent: "space-between", marginTop: 10, paddingTop: 10, borderTop: "1px solid var(--border)", fontSize: 12, color: "var(--text3)" }}>
               <span>📅 {data}</span>
               <span style={{ display: "flex", alignItems: "center", gap: 5 }}>

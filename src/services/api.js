@@ -11,6 +11,17 @@ let handlerTokenInvalido = null;
 export function definirHandlerTokenInvalido(fn) { handlerTokenInvalido = fn; }
 const MENSAGENS_TOKEN_INVALIDO = new Set(["Token inválido ou expirado", "Token não fornecido"]);
 
+// Erro de infraestrutura (502/503 do proxy, página HTML) não vem em JSON, e
+// res.json() estourava "Unexpected token <" direto na tela do usuário.
+async function lerJson(res) {
+  try {
+    return await res.json();
+  } catch {
+    if (res.ok) throw new Error("Resposta inválida do servidor. Tente novamente.");
+    return { error: "O servidor está indisponível no momento. Tente novamente em instantes." };
+  }
+}
+
 function tratarRespostaComErro(res, data) {
   if (res.status === 401 && MENSAGENS_TOKEN_INVALIDO.has(data.error)) {
     handlerTokenInvalido?.();
@@ -38,7 +49,7 @@ export async function api(method, path, body, token, timeoutMs = API_TIMEOUT_MS)
   } finally {
     clearTimeout(timeoutId);
   }
-  const data = await res.json();
+  const data = await lerJson(res);
   if (!res.ok) tratarRespostaComErro(res, data);
   return data;
 }
@@ -65,7 +76,7 @@ export async function apiUpload(method, path, formData, token) {
   } finally {
     clearTimeout(timeoutId);
   }
-  const data = await res.json();
+  const data = await lerJson(res);
   if (!res.ok) tratarRespostaComErro(res, data);
   return data;
 }
@@ -89,7 +100,7 @@ export async function baixarArquivoAutenticado(path, token, nomePadrao) {
   if (!res.ok) {
     let msg = "Não foi possível baixar o arquivo";
     try {
-      const data = await res.json();
+      const data = await lerJson(res);
       msg = data.error || msg;
       if (res.status === 401 && MENSAGENS_TOKEN_INVALIDO.has(data.error)) handlerTokenInvalido?.();
     } catch { /* resposta de erro sem JSON válido, mantém msg padrão */ }

@@ -31,6 +31,17 @@ function criarIconeMotorista(comOrientacao, headingDeg) {
   });
 }
 
+// Linha de rota estilo app de navegação: traço contínuo com contorno branco,
+// pra continuar legível em cima de qualquer cor do mapa. smoothFactor baixo
+// porque o padrão do Leaflet simplifica a geometria em zoom afastado e deixa
+// uma rota longa com cara de linha quebrada, mesmo seguindo a estrada.
+function criarLinhaRota(geometry, cor) {
+  return L.featureGroup([
+    L.geoJSON(geometry, { style: { color: "#FFFFFF", weight: 7, opacity: 0.95, lineCap: "round", lineJoin: "round", smoothFactor: 0.3 } }),
+    L.geoJSON(geometry, { style: { color: cor, weight: 4, opacity: 1, lineCap: "round", lineJoin: "round", smoothFactor: 0.3 } }),
+  ]);
+}
+
 // modoNavegacao: habilita zoom/seguimento ao vivo estilo GPS + botão de
 // recentralizar. mostrarOrientacao: além disso, calcula o rumo do motorista
 // e permite alternar entre "Norte sempre pra cima" (só a seta gira) e
@@ -60,6 +71,9 @@ export function MapaLeaflet({ lat, lng, zoom = 14, height = 200, marcadores = []
   const resizeObserverRef = useRef(null);
   const rotaPrincipalLayerRef = useRef(null);
   const rotaPrincipalOrigemRef = useRef(null); // {lat,lng} usado no último desenho, pra só redesenhar se moveu o suficiente
+  const rotaPrincipalPedidoRef = useRef(0);
+  const boundsRotasRef = useRef(null);
+  const mapaArrastadoRef = useRef(false);
   const propsRef = useRef({ lat, lng, zoom, origem, destino, rotas, marcadoresAoVivo, metaAoVivo, onRotaInfo });
   // Atualiza a ref logo após o commit (não durante o render, que é impuro) --
   // useLayoutEffect roda síncrono antes do browser pintar, então continua sempre
@@ -97,14 +111,29 @@ export function MapaLeaflet({ lat, lng, zoom = 14, height = 200, marcadores = []
   // (acompanhamento em trânsito). Também repassa distância/duração pra quem
   // quiser mostrar um ETA (onRotaInfo), já que o OSRM devolve isso de graça
   // junto com a geometria — sem precisar de uma chamada extra à Directions API.
+  // Enquadra o traçado inteiro assim que ele chega (os pinos sozinhos não
+  // contêm as curvas da estrada). Fora do modo navegação e só enquanto o
+  // usuário não arrastou o mapa, pra nunca tirar a tela da mão dele.
+  const enquadrarRota = (camada) => {
+    if (modoNavegacao || mapaArrastadoRef.current || !mapRef.current) return;
+    boundsRotasRef.current = boundsRotasRef.current
+      ? boundsRotasRef.current.extend(camada.getBounds())
+      : camada.getBounds();
+    mapRef.current.fitBounds(boundsRotasRef.current, { padding: [35, 35] });
+  };
+
   const desenharRotaPrincipal = (start, end) => {
     if (!start || !end || start === end || !mapRef.current) return;
+    // Com o motorista andando, uma resposta antiga pode chegar depois da mais
+    // nova e desenhar a rota de uma posição que já ficou pra trás.
+    const pedido = ++rotaPrincipalPedidoRef.current;
     buscarRotaOSRM(start, end).then(rota => {
-      if (!rota?.geometry || !mapRef.current) return;
+      if (!rota?.geometry || !mapRef.current || pedido !== rotaPrincipalPedidoRef.current) return;
+      const primeiroDesenho = !rotaPrincipalLayerRef.current;
       if (rotaPrincipalLayerRef.current) mapRef.current.removeLayer(rotaPrincipalLayerRef.current);
-      rotaPrincipalLayerRef.current = L.geoJSON(rota.geometry, {
-        style: { color: "#F97316", weight: 4, opacity: 0.75, dashArray: "10,6" }
-      }).addTo(mapRef.current);
+      rotaPrincipalLayerRef.current = criarLinhaRota(rota.geometry, "#F97316").addTo(mapRef.current);
+      // Só no primeiro desenho: redesenhos seguem o GPS e não podem mexer no zoom.
+      if (primeiroDesenho) enquadrarRota(rotaPrincipalLayerRef.current);
       if (propsRef.current.onRotaInfo) {
         propsRef.current.onRotaInfo({
           distanciaKm: parseFloat((rota.distance / 1000).toFixed(1)),
@@ -135,9 +164,10 @@ export function MapaLeaflet({ lat, lng, zoom = 14, height = 200, marcadores = []
 
     // Só quebra o "seguir automaticamente" quando o próprio usuário arrasta o
     // mapa (dragstart não dispara em movimentos programáticos como panTo/setView).
-    if (modoNavegacao) {
-      map.on("dragstart", () => { seguindoRef.current = false; setSeguindo(false); });
-    }
+    map.on("dragstart", () => {
+      mapaArrastadoRef.current = true;
+      if (modoNavegacao) { seguindoRef.current = false; setSeguindo(false); }
+    });
 
     // Marcador do motorista (bolinha ou seta, ver criarIconeMotorista)
     if (p.lat && p.lng) {
@@ -198,7 +228,10 @@ export function MapaLeaflet({ lat, lng, zoom = 14, height = 200, marcadores = []
       if (r.origem?.lat) pontos.push([r.origem.lat, r.origem.lng]);
       if (r.destino?.lat) pontos.push([r.destino.lat, r.destino.lng]);
     });
-    if (pontos.length > 1) map.fitBounds(L.latLngBounds(pontos), { padding: [35, 35] });
+    if (pontos.length > 1) {
+      boundsRotasRef.current = L.latLngBounds(pontos);
+      map.fitBounds(boundsRotasRef.current, { padding: [35, 35] });
+    }
 
     mapRef.current = map;
 
@@ -237,9 +270,7 @@ export function MapaLeaflet({ lat, lng, zoom = 14, height = 200, marcadores = []
         const e = `${rota.destino.lng},${rota.destino.lat}`;
         buscarRotaOSRM(s, e).then(rotaOSRM => {
           if (rotaOSRM?.geometry && mapRef.current) {
-            L.geoJSON(rotaOSRM.geometry, {
-              style: { color: cor, weight: 3, opacity: 0.85 }
-            }).addTo(mapRef.current);
+            enquadrarRota(criarLinhaRota(rotaOSRM.geometry, cor).addTo(mapRef.current));
           }
         });
       }
@@ -269,6 +300,8 @@ export function MapaLeaflet({ lat, lng, zoom = 14, height = 200, marcadores = []
       resizeObserverRef.current?.disconnect();
       resizeObserverRef.current = null;
       if (mapRef.current) { mapRef.current.remove(); mapRef.current = null; marcadorRef.current = null; }
+      boundsRotasRef.current = null;
+      mapaArrastadoRef.current = false;
       marcadoresAoVivoRef.current = new Map();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -356,6 +389,7 @@ export function MapaLeaflet({ lat, lng, zoom = 14, height = 200, marcadores = []
     if (!moveuOSuficiente) return;
     desenharRotaPrincipal(`${lng},${lat}`, `${metaAoVivo.lng},${metaAoVivo.lat}`);
     rotaPrincipalOrigemRef.current = { lat, lng };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- desenharRotaPrincipal lê tudo via refs
   }, [lat, lng, metaAoVivo?.lat, metaAoVivo?.lng]);
 
   const alturaCss = typeof height === "number" ? `${height}px` : height;

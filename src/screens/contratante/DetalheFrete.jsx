@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "../../context/useAuth";
 import { api, baixarArquivoAutenticado } from "../../services/api";
-import { formatMoney } from "../../utils/format";
+import { formatMoney, formatKm, formatPeso } from "../../utils/format";
 import { Loading } from "../../components/Loading";
 import { StatusBadge } from "../../components/StatusBadge";
 import { MapaLeaflet } from "../../components/MapaLeaflet";
 import { Avatar } from "../../components/Avatar";
+import { labelCarga } from "../../data/catalogos";
 
 // ─────────────────────────────────────────────
 // DETALHE FRETE
@@ -99,12 +100,12 @@ export function DetalheFrete({ frete, onNavigate }) {
           )}
           <div className="info-row"><span className="info-label">Origem</span><span className="info-value">{frete.origem_endereco || frete.origem_cidade || "—"}</span></div>
           <div className="info-row"><span className="info-label">Destino</span><span className="info-value">{frete.dest_endereco || frete.dest_cidade || "—"}</span></div>
-          <div className="info-row"><span className="info-label">Distância</span><span className="info-value">{frete.distancia_km} km</span></div>
+          <div className="info-row"><span className="info-label">Distância</span><span className="info-value">{formatKm(frete.distancia_km)}</span></div>
         </div>
         <div className="card">
           <div className="card-title">Carga</div>
-          <div className="info-row"><span className="info-label">Tipo</span><span className="info-value">{frete.tipo_carga}</span></div>
-          <div className="info-row"><span className="info-label">Peso</span><span className="info-value">{frete.peso_tons}t</span></div>
+          <div className="info-row"><span className="info-label">Tipo</span><span className="info-value">{labelCarga(frete.tipo_carga)}</span></div>
+          <div className="info-row"><span className="info-label">Peso</span><span className="info-value">{formatPeso(frete.peso_tons)}</span></div>
           <div className="info-row"><span className="info-label">Veículo</span><span className="info-value">{frete.tipo_veiculo}</span></div>
         </div>
         {frete.motorista_nome && (

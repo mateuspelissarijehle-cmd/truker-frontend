@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "../../context/useAuth";
 import { api, baixarArquivoAutenticado } from "../../services/api";
-import { formatMoney } from "../../utils/format";
+import { formatMoney, formatKm } from "../../utils/format";
 import { Loading } from "../../components/Loading";
 import { StatusBadge } from "../../components/StatusBadge";
 import { BottomNavMotorista } from "../../components/BottomNavMotorista";
 import { DesktopShell } from "../../components/DesktopShell";
 import { DetalheFreteMotoristaModal } from "./DetalheFreteMotoristaModal";
+import { labelCarga } from "../../data/catalogos";
 
 // ─────────────────────────────────────────────
 // MEUS FRETES MOTORISTA
@@ -58,7 +59,7 @@ export function MeusFretesMot({ onNavigate }) {
           <div style={{ fontWeight: 800, color: "var(--green)", fontSize: 18 }}>{formatMoney(f.valor_motorista || f.valor_antt || 0)}</div>
         </div>
         <div className="route" style={{ fontSize: 14 }}>{f.origem_cidade || f.origem_endereco || "—"} → {f.dest_cidade || f.dest_endereco || "—"}</div>
-        <div className="meta" style={{ marginTop: 6 }}><span>📦 {f.tipo_carga}</span><span>📏 {f.distancia_km} km</span><span>📅 {data}</span></div>
+        <div className="meta" style={{ marginTop: 6 }}><span>📦 {labelCarga(f.tipo_carga)}</span><span>📏 {formatKm(f.distancia_km)}</span><span>📅 {data}</span></div>
         {emAndamento && (
           <button className="btn btn-primary btn-sm" style={{ marginTop: 10, width: "100%" }} onClick={() => onNavigate("em-transito", f)}>📍 Ver em trânsito</button>
         )}

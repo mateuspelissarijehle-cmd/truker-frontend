@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "../../context/useAuth";
 import { api } from "../../services/api";
-import { formatMoney } from "../../utils/format";
+import { formatMoney, formatKm, formatPeso } from "../../utils/format";
 import { TIPOS_CARGA, TIPOS_VEICULO, ICONE_CARROCERIA } from "../../data/catalogos";
 import { Loading } from "../../components/Loading";
 import { HistoricoPrecoRota } from "../../components/HistoricoPrecoRota";
@@ -112,9 +112,9 @@ export function AceitarFreteScreen({ frete, onNavigate }) {
               </div>
             </div>
           )}
-          <div className="info-row"><span className="info-label">Distância</span><span className="info-value">{frete.distancia_km} km</span></div>
+          <div className="info-row"><span className="info-label">Distância</span><span className="info-value">{formatKm(frete.distancia_km)}</span></div>
           <div className="info-row"><span className="info-label">Tipo de carga</span><span className="info-value">{cargaObj?.icon} {cargaObj?.label || frete.tipo_carga}</span></div>
-          <div className="info-row"><span className="info-label">Peso</span><span className="info-value">{frete.peso_tons}t</span></div>
+          <div className="info-row"><span className="info-label">Peso</span><span className="info-value">{formatPeso(frete.peso_tons)}</span></div>
           <div className="info-row"><span className="info-label">Veículo necessário</span><span className="info-value">{TIPOS_VEICULO.find(v => v.id === frete.tipo_veiculo)?.label || frete.tipo_veiculo}{frete.numero_eixos ? ` · ${frete.numero_eixos} eixos` : ""}</span></div>
           {frete.carroceria && <div className="info-row"><span className="info-label">Carroceria desejada</span><span className="info-value">{ICONE_CARROCERIA[frete.carroceria] || ""} {frete.carroceria}</span></div>}
         </div>

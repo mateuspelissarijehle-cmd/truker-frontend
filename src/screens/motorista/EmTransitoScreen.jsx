@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useAuth } from "../../context/useAuth";
 import { api, apiUpload, baixarArquivoAutenticado } from "../../services/api";
-import { formatMoney } from "../../utils/format";
-import { TIPOS_CARGA } from "../../data/catalogos";
+import { formatMoney, formatKm, formatPeso } from "../../utils/format";
+import { TIPOS_CARGA, labelCarga } from "../../data/catalogos";
 import { Loading } from "../../components/Loading";
 import { StatusBadge } from "../../components/StatusBadge";
 import { MapaLeaflet } from "../../components/MapaLeaflet";
@@ -248,7 +248,7 @@ export function EmTransitoScreen({ frete, onNavigate }) {
                   <span style={{ fontSize: 13, fontWeight: 700 }}>{fr.origem_cidade || "—"} → {fr.dest_cidade || "—"}</span>
                   <span style={{ color: "var(--gold)", fontWeight: 800 }}>{formatMoney(fr.valor_motorista || 0)}</span>
                 </div>
-                <div className="meta" style={{ marginTop: 4 }}><span>{cargaObj?.icon || "📦"} {cargaObj?.label || fr.tipo_carga}</span><span>📏 {fr.distancia_km} km</span></div>
+                <div className="meta" style={{ marginTop: 4 }}><span>{cargaObj?.icon || "📦"} {cargaObj?.label || fr.tipo_carga}</span><span>📏 {formatKm(fr.distancia_km)}</span></div>
               </div>
             );
           })}
@@ -319,9 +319,9 @@ export function EmTransitoScreen({ frete, onNavigate }) {
             </>
           )}
 
-          <div className="info-row"><span className="info-label">Distância</span><span className="info-value">{frete.distancia_km} km</span></div>
-          <div className="info-row"><span className="info-label">Tipo de carga</span><span className="info-value">{frete.tipo_carga}</span></div>
-          <div className="info-row"><span className="info-label">Peso</span><span className="info-value">{frete.peso_tons}t</span></div>
+          <div className="info-row"><span className="info-label">Distância</span><span className="info-value">{formatKm(frete.distancia_km)}</span></div>
+          <div className="info-row"><span className="info-label">Tipo de carga</span><span className="info-value">{labelCarga(frete.tipo_carga)}</span></div>
+          <div className="info-row"><span className="info-label">Peso</span><span className="info-value">{formatPeso(frete.peso_tons)}</span></div>
           {frete.contratante_nome && (
             <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 10, paddingTop: 10, borderTop: "1px solid var(--border)" }}>
               <Avatar nome={frete.contratante_nome} fotoUrl={frete.contratante_foto_url} logoEmpresaUrl={frete.contratante_logo_empresa_url} size={40} />

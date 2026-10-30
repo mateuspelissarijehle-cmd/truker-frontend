@@ -4,10 +4,10 @@
 export const css = `
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  /* Corrige frestas (seams) entre os tiles do mapa Leaflet — bug conhecido de
-     arredondamento de subpixel ao usar fitBounds/zoom. Tiles levemente maiores
-     cobrem a fresta; fundo claro evita que ela apareça escura quando visível. */
-  .leaflet-tile { width: 257px !important; height: 257px !important; }
+  /* Evita frestas entre os tiles do mapa Leaflet (arredondamento de subpixel).
+     O ajuste antigo de esticar o tile pra 257px desenhava linhas brancas retas
+     cruzando o mapa (reproduzido em 30/10/2026). */
+  img.leaflet-tile { mix-blend-mode: plus-lighter; }
   .leaflet-container { background: #EFE9DC !important; }
   :root {
     --orange: #C9A84C; --orange-dark: #A8873A; --orange-light: rgba(201,168,76,0.12);

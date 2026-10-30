@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { useAuth } from "../../context/useAuth";
 import { api } from "../../services/api";
-import { formatMoney, formatKm } from "../../utils/format";
-import { TIPOS_CARGA } from "../../data/catalogos";
+import { formatMoney, formatKm, formatPeso } from "../../utils/format";
+import { TIPOS_CARGA, labelCarga } from "../../data/catalogos";
 import { Loading } from "../../components/Loading";
 import { StatusBadge } from "../../components/StatusBadge";
 import { MapaLeaflet } from "../../components/MapaLeaflet";
@@ -306,7 +306,7 @@ export function MotoristaHome({ onNavigate }) {
                     <span style={{ color: "var(--green)", fontWeight: 800, fontSize: 14 }}>{formatMoney(f.valor_motorista || 0)}</span>
                   </div>
                   <div style={{ fontSize: 13, fontWeight: 700 }}>{f.origem_cidade || "—"} → {f.dest_cidade || "—"}</div>
-                  <div style={{ fontSize: 11, color: "var(--text3)", marginTop: 2 }}>📏 {f.distancia_km} km · 📦 {f.tipo_carga}</div>
+                  <div style={{ fontSize: 11, color: "var(--text3)", marginTop: 2 }}>📏 {formatKm(f.distancia_km)} · 📦 {labelCarga(f.tipo_carga)}</div>
                 </div>
               );
             })}
@@ -367,11 +367,11 @@ export function MotoristaHome({ onNavigate }) {
                 <div style={{ flex: 1 }}>
                   <div style={{ display: "flex", gap: 6, marginBottom: 6, flexWrap: "wrap" }}>
                     <span className="tag-chip">{cargaObj?.icon || "📦"} {cargaObj?.label || f.tipo_carga}</span>
-                    <span className="tag-chip">📏 {f.distancia_km} km</span>
+                    <span className="tag-chip">📏 {formatKm(f.distancia_km)}</span>
                     {f.prioridade_rota && <span className="tag-chip">📍 Perto da sua última entrega</span>}
                   </div>
                   <div style={{ fontSize: 15, fontWeight: 700 }}>{f.origem_cidade || "—"} → {f.dest_cidade || "—"}</div>
-                  <div style={{ fontSize: 12, color: "var(--text2)", marginTop: 4 }}>⚖️ {f.peso_tons}t · 🚛 {f.tipo_veiculo}</div>
+                  <div style={{ fontSize: 12, color: "var(--text2)", marginTop: 4 }}>⚖️ {formatPeso(f.peso_tons)} · 🚛 {f.tipo_veiculo}</div>
                 </div>
                 <div style={{ textAlign: "right" }}>
                   <div className="price">{formatMoney(f.valor_motorista || 0)}</div>
@@ -503,7 +503,7 @@ export function MotoristaHome({ onNavigate }) {
                         <span style={{ color: "var(--green)", fontWeight: 800, fontSize: 14 }}>{formatMoney(f.valor_motorista || 0)}</span>
                       </div>
                       <div style={{ fontSize: 13, fontWeight: 700 }}>{f.origem_cidade || "—"} → {f.dest_cidade || "—"}</div>
-                      <div style={{ fontSize: 11, color: "var(--text3)", marginTop: 2 }}>📏 {f.distancia_km} km · 📦 {f.tipo_carga}</div>
+                      <div style={{ fontSize: 11, color: "var(--text3)", marginTop: 2 }}>📏 {formatKm(f.distancia_km)} · 📦 {labelCarga(f.tipo_carga)}</div>
                     </div>
                   );
                 })}
@@ -571,10 +571,10 @@ export function MotoristaHome({ onNavigate }) {
                       <div style={{ flex: 1 }}>
                         <div style={{ display: "flex", gap: 6, marginBottom: 6, flexWrap: "wrap" }}>
                           <span className="tag-chip">{cargaObj?.icon || "📦"} {cargaObj?.label || f.tipo_carga}</span>
-                          <span className="tag-chip">📏 {f.distancia_km} km</span>
+                          <span className="tag-chip">📏 {formatKm(f.distancia_km)}</span>
                         </div>
                         <div style={{ fontSize: 15, fontWeight: 700 }}>{f.origem_cidade || "—"} → {f.dest_cidade || "—"}</div>
-                        <div style={{ fontSize: 12, color: "var(--text2)", marginTop: 4 }}>⚖️ {f.peso_tons}t · 🚛 {f.tipo_veiculo}</div>
+                        <div style={{ fontSize: 12, color: "var(--text2)", marginTop: 4 }}>⚖️ {formatPeso(f.peso_tons)} · 🚛 {f.tipo_veiculo}</div>
                       </div>
                       <div style={{ textAlign: "right" }}>
                         <div className="price">{formatMoney(f.valor_motorista || 0)}</div>

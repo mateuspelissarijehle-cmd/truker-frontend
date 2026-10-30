@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
 import { api } from "../../services/api";
-import { formatMoney, formatDateTime } from "../../utils/format";
+import { formatMoney, formatDateTime, formatKm, formatPeso } from "../../utils/format";
 import { Loading } from "../../components/Loading";
 import { StatusBadge } from "../../components/StatusBadge";
 import { Avatar } from "../../components/Avatar";
+import { labelCarga } from "../../data/catalogos";
 
 // ─────────────────────────────────────────────
 // DETALHE DO FRETE (MOTORISTA) — modal aberto ao clicar num card
@@ -69,9 +70,9 @@ export function DetalheFreteMotoristaModal({ frete, token, onClose, onNavigate, 
           <div className="card-title">Rota e carga</div>
           <div className="info-row"><span className="info-label">Origem</span><span className="info-value">{frete.origem_cidade || frete.origem_endereco || "—"}</span></div>
           <div className="info-row"><span className="info-label">Destino</span><span className="info-value">{frete.dest_cidade || frete.dest_endereco || "—"}</span></div>
-          <div className="info-row"><span className="info-label">Distância</span><span className="info-value">{frete.distancia_km} km</span></div>
-          <div className="info-row"><span className="info-label">Tipo de carga</span><span className="info-value">{frete.tipo_carga}</span></div>
-          {frete.peso_tons != null && <div className="info-row"><span className="info-label">Peso</span><span className="info-value">{frete.peso_tons}t</span></div>}
+          <div className="info-row"><span className="info-label">Distância</span><span className="info-value">{formatKm(frete.distancia_km)}</span></div>
+          <div className="info-row"><span className="info-label">Tipo de carga</span><span className="info-value">{labelCarga(frete.tipo_carga)}</span></div>
+          {frete.peso_tons != null && <div className="info-row"><span className="info-label">Peso</span><span className="info-value">{formatPeso(frete.peso_tons)}</span></div>}
           <div className="info-row"><span className="info-label">Veículo</span><span className="info-value">{frete.tipo_veiculo}</span></div>
           {frete.carroceria && <div className="info-row"><span className="info-label">Carroceria</span><span className="info-value">{frete.carroceria}</span></div>}
           {frete.numero_eixos != null && <div className="info-row"><span className="info-label">Eixos</span><span className="info-value">{frete.numero_eixos}</span></div>}

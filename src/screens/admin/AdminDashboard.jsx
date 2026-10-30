@@ -1,8 +1,9 @@
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "../../context/useAuth";
 import { api } from "../../services/api";
-import { formatMoney, formatKm } from "../../utils/format";
+import { formatMoney, formatKm, formatPeso } from "../../utils/format";
 import { Loading } from "../../components/Loading";
+import { labelCarga } from "../../data/catalogos";
 
 // ─────────────────────────────────────────────
 // ADMIN DASHBOARD
@@ -351,7 +352,7 @@ export function AdminDashboard({ onNavigate }) {
                 </div>
                 <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 4 }}>{f.origem_cidade} → {f.dest_cidade}</div>
                 <div style={{ fontSize: 12, color: "var(--text3)" }}>
-                  📦 {f.tipo_carga} · 📏 {f.distancia_km} km · ⚖️ {f.peso_tons}t
+                  📦 {labelCarga(f.tipo_carga)} · 📏 {formatKm(f.distancia_km)} · ⚖️ {formatPeso(f.peso_tons)}
                 </div>
                 <div style={{ fontSize: 11, color: "var(--text2)", marginTop: 6 }}>
                   Contratante: {f.contratante_nome} {f.motorista_nome ? `· Motorista: ${f.motorista_nome}` : ""}
