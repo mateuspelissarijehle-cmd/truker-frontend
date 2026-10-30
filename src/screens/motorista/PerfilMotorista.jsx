@@ -7,6 +7,7 @@ import { Loading } from "../../components/Loading";
 import { BottomNavMotorista } from "../../components/BottomNavMotorista";
 import { Avatar } from "../../components/Avatar";
 import { DesktopShell } from "../../components/DesktopShell";
+import { avisarFalha } from "../../utils/avisos";
 
 // ─────────────────────────────────────────────
 // PERFIL MOTORISTA — ✅ ganhos reais da API
@@ -21,7 +22,7 @@ export function PerfilMotorista({ onNavigate }) {
   useEffect(() => {
     api("GET", "/api/motoristas/perfil", null, token)
       .then(setPerfil)
-      .catch(() => {});
+      .catch(avisarFalha("Não foi possível carregar seu perfil."));
   }, [token]);
 
   // Busca ganhos reais ao entrar na tela (usados nos cards de resumo)
@@ -29,7 +30,7 @@ export function PerfilMotorista({ onNavigate }) {
     queueMicrotask(() => setLoadingGanhos(true));
     api("GET", "/api/motoristas/ganhos", null, token)
       .then(setGanhos)
-      .catch(() => setGanhos(null))
+      .catch(avisarFalha("Não foi possível carregar seus ganhos.", () => setGanhos(null)))
       .finally(() => setLoadingGanhos(false));
   }, [token]);
 

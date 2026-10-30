@@ -7,6 +7,7 @@ import { StatusBadge } from "../../components/StatusBadge";
 import { BottomNavContratante } from "../../components/BottomNavContratante";
 import { DesktopShell } from "../../components/DesktopShell";
 import { labelCarga } from "../../data/catalogos";
+import { avisarFalha } from "../../utils/avisos";
 
 // ─────────────────────────────────────────────
 // CONTRATANTE HOME
@@ -17,7 +18,7 @@ export function ContratanteHome({ onNavigate }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    api("GET", "/api/fretes", null, token).then(setFretes).catch(() => setFretes([])).finally(() => setLoading(false));
+    api("GET", "/api/fretes", null, token).then(setFretes).catch(avisarFalha("Não foi possível carregar os fretes. Verifique sua conexão.", () => setFretes([]))).finally(() => setLoading(false));
   }, [token]);
 
   const stats = {

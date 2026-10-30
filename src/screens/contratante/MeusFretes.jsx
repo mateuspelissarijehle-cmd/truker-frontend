@@ -8,6 +8,7 @@ import { BottomNavContratante } from "../../components/BottomNavContratante";
 import { Avatar } from "../../components/Avatar";
 import { DesktopShell } from "../../components/DesktopShell";
 import { labelCarga } from "../../data/catalogos";
+import { avisarFalha } from "../../utils/avisos";
 
 // ─────────────────────────────────────────────
 // MEUS FRETES CONTRATANTE
@@ -19,7 +20,7 @@ export function MeusFretes({ onNavigate }) {
   const [filtro, setFiltro] = useState("todos");
 
   useEffect(() => {
-    api("GET", "/api/fretes", null, token).then(setFretes).catch(() => setFretes([])).finally(() => setLoading(false));
+    api("GET", "/api/fretes", null, token).then(setFretes).catch(avisarFalha("Não foi possível carregar os fretes. Verifique sua conexão.", () => setFretes([]))).finally(() => setLoading(false));
   }, [token]);
 
   const filtrados = filtro === "todos" ? fretes : fretes.filter(f => {

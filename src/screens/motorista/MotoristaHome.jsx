@@ -10,6 +10,7 @@ import { CampoCidadeAutocomplete } from "../../components/CampoCidadeAutocomplet
 import { BottomNavMotorista } from "../../components/BottomNavMotorista";
 import { DesktopShell } from "../../components/DesktopShell";
 import { watchPosition, clearWatch } from "../../services/geolocation";
+import { avisar, avisarFalha } from "../../utils/avisos";
 
 // ─────────────────────────────────────────────
 // MOTORISTA HOME — ✅ toggle online chama API
@@ -34,7 +35,7 @@ export function MotoristaHome({ onNavigate }) {
         setKmVazio(parseFloat(d.km_vazio_hoje || 0));
         if (d?.meta_km_vazio) setMetaKmVazio(parseFloat(d.meta_km_vazio));
       })
-      .catch(() => {});
+      .catch(avisarFalha("Não foi possível atualizar alguns dados. Verifique sua conexão."));
   }, [token]);
   const [posicaoAtual, setPosicaoAtual] = useState(null);
   const [fretesAtivos, setFretesAtivos] = useState([]);
@@ -51,38 +52,42 @@ export function MotoristaHome({ onNavigate }) {
   useEffect(() => {
     api("GET", "/api/motoristas/perfil", null, token)
       .then(d => setPlacaCavalo(d.placa_veiculo || ""))
-      .catch(() => {});
+      .catch(avisarFalha("Não foi possível atualizar alguns dados. Verifique sua conexão."));
     api("GET", "/api/motoristas/conjuntos", null, token)
       .then(lista => setConjuntoAtivo(Array.isArray(lista) ? (lista.find(c => c.ativo) || null) : null))
-      .catch(() => setConjuntoAtivo(null));
+      .catch(avisarFalha("Não foi possível atualizar alguns dados. Verifique sua conexão.", () => setConjuntoAtivo(null)));
   }, [token]);
 
   // Verifica se há contrapropostas do contratante aguardando resposta do motorista
   useEffect(() => {
     api("GET", "/api/fretes/propostas/minhas", null, token)
       .then(lista => setPropostasPendentes(lista.filter(p => p.status === "pendente" && p.rodada === 2).length))
-      .catch(() => {});
+      .catch(avisarFalha("Não foi possível atualizar alguns dados. Verifique sua conexão."));
   }, [token]);
 
   // Verifica se há convites diretos de contratantes aguardando resposta
   useEffect(() => {
     api("GET", "/api/fretes/convidados", null, token)
       .then(lista => setConvitesPendentes(lista.length))
-      .catch(() => {});
+      .catch(avisarFalha("Não foi possível atualizar alguns dados. Verifique sua conexão."));
   }, [token]);
 
   // Verifica se já existe um anúncio de disponibilidade ativo (pra decidir se mostra o convite pra publicar)
   useEffect(() => {
     api("GET", "/api/motoristas/disponibilidade", null, token)
       .then(() => setTemDisponibilidadeAtiva(true))
-      .catch(() => setTemDisponibilidadeAtiva(false));
+      .catch(err => {
+        setTemDisponibilidadeAtiva(false);
+        // 404 aqui é normal: significa só que não há anúncio ativo.
+        if (err.status !== 404) avisar("Não foi possível atualizar alguns dados. Verifique sua conexão.");
+      });
   }, [token]);
 
   // Seguro é obrigatório pra aceitar fretes — avisa na Home se estiver faltando/vencido
   useEffect(() => {
     api("GET", "/api/motoristas/seguro", null, token)
       .then(s => setSeguroValido(!!s.valido))
-      .catch(() => {});
+      .catch(avisarFalha("Não foi possível atualizar alguns dados. Verifique sua conexão."));
   }, [token]);
 
   // Item 5 (27/08/2026): avisa na Home se o veículo está bloqueado pra grão
@@ -90,7 +95,7 @@ export function MotoristaHome({ onNavigate }) {
   useEffect(() => {
     api("GET", "/api/motoristas/higienizacao/status", null, token)
       .then(s => setBloqueadoHigienizacao(!!s.bloqueado))
-      .catch(() => {});
+      .catch(avisarFalha("Não foi possível atualizar alguns dados. Verifique sua conexão."));
   }, [token]);
 
   // GPS para mostrar no mapa
@@ -135,14 +140,14 @@ export function MotoristaHome({ onNavigate }) {
     queueMicrotask(() => setLoading(true));
     const qs = buscaCidadeDebounced ? `?busca_origem_cidade=${encodeURIComponent(buscaCidadeDebounced)}` : "";
     api("GET", `/api/fretes/disponiveis${qs}`, null, token)
-      .then(setDisponiveis).catch(() => setDisponiveis([])).finally(() => setLoading(false));
+      .then(setDisponiveis).catch(avisarFalha("Não foi possível carregar os fretes. Verifique sua conexão.", () => setDisponiveis([]))).finally(() => setLoading(false));
   }, [online, buscaCidadeDebounced, token]);
 
   // Carrega fretes ativos do motorista (aceito/coletando/em_rota)
   useEffect(() => {
     api("GET", "/api/fretes", null, token)
       .then(todos => setFretesAtivos(todos.filter(f => ["aceito", "coletando", "em_rota"].includes(f.status))))
-      .catch(() => setFretesAtivos([]));
+      .catch(avisarFalha("Não foi possível carregar os fretes. Verifique sua conexão.", () => setFretesAtivos([])));
   }, [token]);
 
   // ✅ Toggle online/offline — atualiza no banco, com rollback se falhar

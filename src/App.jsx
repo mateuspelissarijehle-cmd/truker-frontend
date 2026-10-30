@@ -55,6 +55,7 @@ import { CadastroScreen } from "./screens/auth/CadastroScreen";
 import { SolicitarFreteScreen } from "./screens/contratante/SolicitarFreteScreen";
 import { PainelCaminhoesScreen } from "./screens/contratante/PainelCaminhoesScreen";
 import { SosButton } from "./components/SosButton";
+import { AvisoGlobal } from "./components/AvisoGlobal";
 
 // ─────────────────────────────────────────────
 // ROUTER
@@ -171,6 +172,7 @@ function Router() {
 
   return (
     <>
+      <AvisoGlobal />
       {renderScreen()}
       {user?.tipo === "motorista" && <SosButton />}
     </>

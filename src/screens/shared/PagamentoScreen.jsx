@@ -5,6 +5,7 @@ import { useAuth } from "../../context/useAuth";
 import { api } from "../../services/api";
 import { formatMoney } from "../../utils/format";
 import { Loading } from "../../components/Loading";
+import { avisarFalha } from "../../utils/avisos";
 
 const isNative = Capacitor.isNativePlatform();
 
@@ -113,11 +114,12 @@ export function PagamentoScreen({ data, onNavigate }) {
 
   const copiar = () => {
     if (!pixKey) return;
-    try {
-      navigator.clipboard.writeText(pixKey);
-      setCopiado(true);
-      setTimeout(() => setCopiado(false), 2500);
-    } catch { /* clipboard indisponível/negado, ignora */ }
+    navigator.clipboard.writeText(pixKey)
+      .then(() => {
+        setCopiado(true);
+        setTimeout(() => setCopiado(false), 2500);
+      })
+      .catch(avisarFalha("Não foi possível copiar. Selecione o código e copie manualmente."));
   };
 
   if (pago) return (

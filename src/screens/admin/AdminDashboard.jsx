@@ -4,6 +4,7 @@ import { api } from "../../services/api";
 import { formatMoney, formatKm, formatPeso } from "../../utils/format";
 import { Loading } from "../../components/Loading";
 import { labelCarga } from "../../data/catalogos";
+import { avisarFalha } from "../../utils/avisos";
 
 // ─────────────────────────────────────────────
 // ADMIN DASHBOARD
@@ -30,7 +31,7 @@ export function AdminDashboard({ onNavigate }) {
   const carregarPisoAntt = useCallback(() => {
     api("GET", "/api/admin/piso-antt/status", null, token)
       .then(setPisoAntt)
-      .catch(() => {});
+      .catch(avisarFalha("Não foi possível carregar alguns dados do painel."));
   }, [token]);
 
   useEffect(() => {
@@ -47,16 +48,16 @@ export function AdminDashboard({ onNavigate }) {
     // principal se um desses endpoints falhar.
     api("GET", "/api/admin/fretes-problema", null, token)
       .then(r => setTotalFretesProblema(r.length))
-      .catch(() => {});
+      .catch(avisarFalha("Não foi possível carregar alguns dados do painel."));
     api("GET", "/api/admin/cancelamentos-pendentes", null, token)
       .then(r => setTotalCancelamentosPendentes(r.totalItens))
-      .catch(() => {});
+      .catch(avisarFalha("Não foi possível carregar alguns dados do painel."));
     api("GET", "/api/admin/sos-recentes", null, token)
       .then(r => setTotalSosRecentes(r.length))
-      .catch(() => {});
+      .catch(avisarFalha("Não foi possível carregar alguns dados do painel."));
     api("GET", "/api/admin/exclusoes-conta", null, token)
       .then(r => setTotalExclusoesPendentes(r.filter(s => s.status === "pendente").length))
-      .catch(() => {});
+      .catch(avisarFalha("Não foi possível carregar alguns dados do painel."));
     carregarPisoAntt();
   }, [token, carregarPisoAntt]);
 

@@ -3,6 +3,7 @@ import { useAuth } from "../../context/useAuth";
 import { api } from "../../services/api";
 import { Loading } from "../../components/Loading";
 import { DesktopShell } from "../../components/DesktopShell";
+import { avisarFalha } from "../../utils/avisos";
 
 // ─────────────────────────────────────────────
 // SEGURO DE FRETE (Motorista — obrigatório pra aceitar fretes)
@@ -21,7 +22,7 @@ export function SeguroScreen({ onNavigate }) {
     setLoading(true);
     Promise.all([
       api("GET", "/api/motoristas/seguro", null, token),
-      api("GET", "/api/seguradoras", null, token).catch(() => []),
+      api("GET", "/api/seguradoras", null, token).catch(avisarFalha("Não foi possível carregar as seguradoras.")).then(r => r || []),
     ]).then(([s, segs]) => {
       setSeguro(s);
       setSeguradoras(segs);

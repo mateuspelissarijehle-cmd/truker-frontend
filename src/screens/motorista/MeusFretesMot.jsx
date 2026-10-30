@@ -8,6 +8,7 @@ import { BottomNavMotorista } from "../../components/BottomNavMotorista";
 import { DesktopShell } from "../../components/DesktopShell";
 import { DetalheFreteMotoristaModal } from "./DetalheFreteMotoristaModal";
 import { labelCarga } from "../../data/catalogos";
+import { avisarFalha } from "../../utils/avisos";
 
 // ─────────────────────────────────────────────
 // MEUS FRETES MOTORISTA
@@ -22,7 +23,7 @@ export function MeusFretesMot({ onNavigate }) {
   const [detalheFrete, setDetalheFrete] = useState(null);
 
   useEffect(() => {
-    api("GET", "/api/fretes", null, token).then(setFretes).catch(() => setFretes([])).finally(() => setLoading(false));
+    api("GET", "/api/fretes", null, token).then(setFretes).catch(avisarFalha("Não foi possível carregar os fretes. Verifique sua conexão.", () => setFretes([]))).finally(() => setLoading(false));
   }, [token]);
 
   const verContrato = async (freteId) => {

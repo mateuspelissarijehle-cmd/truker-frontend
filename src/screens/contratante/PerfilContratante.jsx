@@ -4,6 +4,7 @@ import { api } from "../../services/api";
 import { BottomNavContratante } from "../../components/BottomNavContratante";
 import { Avatar } from "../../components/Avatar";
 import { DesktopShell } from "../../components/DesktopShell";
+import { avisarFalha } from "../../utils/avisos";
 
 // ─────────────────────────────────────────────
 // PERFIL CONTRATANTE
@@ -13,7 +14,7 @@ export function PerfilContratante({ onNavigate }) {
   const [perfil, setPerfil] = useState(null);
 
   useEffect(() => {
-    api("GET", "/api/contratantes/perfil", null, token).then(setPerfil).catch(() => {});
+    api("GET", "/api/contratantes/perfil", null, token).then(setPerfil).catch(avisarFalha("Não foi possível carregar seu perfil."));
   }, [token]);
   const settingsLinks = [
     { icon: "👤", label: "Dados Pessoais", sub: "Nome, foto, CPF/CNPJ, empresa", screen: "dados-pessoais-contratante" },

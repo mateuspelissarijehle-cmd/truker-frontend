@@ -26,7 +26,9 @@ function tratarRespostaComErro(res, data) {
   if (res.status === 401 && MENSAGENS_TOKEN_INVALIDO.has(data.error)) {
     handlerTokenInvalido?.();
   }
-  throw new Error(data.error || data.message || "Erro na requisição");
+  const erro = new Error(data.error || data.message || "Erro na requisição");
+  erro.status = res.status;
+  throw erro;
 }
 
 export async function api(method, path, body, token, timeoutMs = API_TIMEOUT_MS) {

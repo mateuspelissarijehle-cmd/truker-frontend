@@ -5,6 +5,7 @@ import { Loading } from "../../components/Loading";
 import { StatusBadge } from "../../components/StatusBadge";
 import { Avatar } from "../../components/Avatar";
 import { labelCarga } from "../../data/catalogos";
+import { avisar } from "../../utils/avisos";
 
 // ─────────────────────────────────────────────
 // DETALHE DO FRETE (MOTORISTA) — modal aberto ao clicar num card
@@ -22,8 +23,8 @@ export function DetalheFreteMotoristaModal({ frete, token, onClose, onNavigate, 
     if (!frete?.id) return;
     queueMicrotask(() => setLoading(true));
     Promise.all([
-      api("GET", `/api/fretes/${frete.id}/extrato`, null, token).catch(() => null),
-      api("GET", `/api/fretes/${frete.id}/avaliacao-recebida`, null, token).catch(() => null),
+      api("GET", `/api/fretes/${frete.id}/extrato`, null, token).catch(err => { if (err.status !== 404) avisar("Não foi possível carregar o extrato do frete."); return null; }),
+      api("GET", `/api/fretes/${frete.id}/avaliacao-recebida`, null, token).catch(err => { if (err.status !== 404) avisar("Não foi possível carregar a avaliação."); return null; }),
     ]).then(([e, a]) => { setExtrato(e); setAvaliacao(a); }).finally(() => setLoading(false));
   }, [frete?.id, token]);
 

@@ -9,6 +9,7 @@ import { MapaLeaflet } from "../../components/MapaLeaflet";
 import { watchPosition, clearWatch } from "../../services/geolocation";
 import { Avatar } from "../../components/Avatar";
 import { DesktopShell } from "../../components/DesktopShell";
+import { avisarFalha } from "../../utils/avisos";
 
 // ─────────────────────────────────────────────
 // EM TRÂNSITO — sem mapa próprio (mapa fica na aba Início)
@@ -110,7 +111,7 @@ export function EmTransitoScreen({ frete, onNavigate }) {
     setLoadingExtrato(true);
     api("GET", `/api/fretes/${frete.id}/extrato`, null, token)
       .then(setExtrato)
-      .catch(() => setExtrato(null))
+      .catch(avisarFalha("Não foi possível carregar o extrato do frete.", () => setExtrato(null)))
       .finally(() => setLoadingExtrato(false));
   }, [frete, token]);
 
@@ -125,7 +126,7 @@ export function EmTransitoScreen({ frete, onNavigate }) {
     queueMicrotask(() => setLoadingFretesRetorno(true));
     api("GET", `/api/fretes/disponiveis?busca_origem_cidade=${encodeURIComponent(frete.dest_cidade)}`, null, token)
       .then(lista => setFretesRetorno(lista.filter(f => f.id !== frete.id)))
-      .catch(() => setFretesRetorno([]))
+      .catch(avisarFalha("Não foi possível buscar fretes de retorno.", () => setFretesRetorno([])))
       .finally(() => setLoadingFretesRetorno(false));
   }, [entregueOk, frete?.dest_cidade, frete?.id, token]);
 

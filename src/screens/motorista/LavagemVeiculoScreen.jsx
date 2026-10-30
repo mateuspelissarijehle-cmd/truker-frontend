@@ -4,6 +4,7 @@ import { api, apiUpload } from "../../services/api";
 import { Loading } from "../../components/Loading";
 import { DesktopShell } from "../../components/DesktopShell";
 import { API_BASE } from "../../config";
+import { avisarFalha } from "../../utils/avisos";
 
 // ─────────────────────────────────────────────
 // LAVAGEM DO VEÍCULO (Motorista) — Item 5, 27/08/2026
@@ -27,7 +28,7 @@ export function LavagemVeiculoScreen({ onNavigate }) {
     setLoading(true);
     Promise.all([
       api("GET", "/api/motoristas/higienizacao/status", null, token),
-      api("GET", "/api/motoristas/higienizacao/lavagens", null, token).catch(() => []),
+      api("GET", "/api/motoristas/higienizacao/lavagens", null, token).catch(avisarFalha("Não foi possível carregar suas lavagens.", () => [])).then(r => r || []),
     ]).then(([s, h]) => { setStatus(s); setHistorico(h); })
       .catch(e => setError(e.message))
       .finally(() => setLoading(false));

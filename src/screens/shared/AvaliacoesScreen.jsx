@@ -3,6 +3,7 @@ import { useAuth } from "../../context/useAuth";
 import { api } from "../../services/api";
 import { Loading } from "../../components/Loading";
 import { Avatar } from "../../components/Avatar";
+import { avisarFalha } from "../../utils/avisos";
 
 function Estrelas({ nota }) {
   return (
@@ -37,7 +38,7 @@ export function AvaliacoesScreen({ onNavigate }) {
           setAvaliacoes(entregues);
         }
       })
-      .catch(() => setAvaliacoes([]))
+      .catch(avisarFalha("Não foi possível carregar as avaliações.", () => setAvaliacoes([])))
       .finally(() => setLoading(false));
   }, [isMot, token]);
 

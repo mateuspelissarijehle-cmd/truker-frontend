@@ -4,6 +4,7 @@ import { api } from "../../services/api";
 import { Loading } from "../../components/Loading";
 import { CampoCidadeAutocomplete } from "../../components/CampoCidadeAutocomplete";
 import { DesktopShell } from "../../components/DesktopShell";
+import { avisar } from "../../utils/avisos";
 
 // ─────────────────────────────────────────────
 // DISPONIBILIDADE (Motorista — proposta inversa)
@@ -22,7 +23,11 @@ export function DisponibilidadeScreen({ onNavigate }) {
     setLoading(true);
     api("GET", "/api/motoristas/disponibilidade", null, token)
       .then(d => { setAnuncio(d); setEditando(false); })
-      .catch(() => setAnuncio(false))
+      .catch(err => {
+        setAnuncio(false);
+        // 404 aqui é normal: significa só que não há anúncio ativo.
+        if (err.status !== 404) avisar("Não foi possível carregar sua disponibilidade.");
+      })
       .finally(() => setLoading(false));
   }, [token]);
 

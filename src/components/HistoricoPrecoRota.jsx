@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useAuth } from "../context/useAuth";
 import { api } from "../services/api";
 import { formatMoney } from "../utils/format";
+import { avisarFalha } from "../utils/avisos";
 
 // Cartão discreto de histórico de preços da rota (piso ANTT + média de mercado)
 export function HistoricoPrecoRota({ origemCidade, origemUf, destCidade, destUf, tipoVeiculo, tipoCarga, numeroEixos, mostrarPiso = true }) {
@@ -17,7 +18,7 @@ export function HistoricoPrecoRota({ origemCidade, origemUf, destCidade, destUf,
     if (numeroEixos) params.set("numero_eixos", numeroEixos);
     api("GET", `/api/fretes/historico-precos-rota?${params.toString()}`, null, token)
       .then(data => { if (!cancelado) setHistorico(data); })
-      .catch(() => { if (!cancelado) setHistorico(null); });
+      .catch(avisarFalha("Não foi possível carregar o histórico de preços.", () => { if (!cancelado) setHistorico(null); }));
     return () => { cancelado = true; };
   }, [origemCidade, origemUf, destCidade, destUf, tipoVeiculo, tipoCarga, numeroEixos, token]);
 

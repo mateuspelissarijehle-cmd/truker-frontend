@@ -6,6 +6,7 @@ import { TIPOS_DESPESA } from "../../data/catalogos";
 import { useDespesasMotorista } from "../../hooks/useDespesasMotorista";
 import { Loading } from "../../components/Loading";
 import { DesktopShell } from "../../components/DesktopShell";
+import { avisarFalha } from "../../utils/avisos";
 
 // ─────────────────────────────────────────────
 // MINHAS FINANÇAS — MOTORISTA
@@ -44,10 +45,10 @@ export function FinancasMotorista({ onNavigate }) {
         setGanhos(d);
         if (d?.meta_km_vazio) { setMetaKmVazio(d.meta_km_vazio); setNovaMeta(String(d.meta_km_vazio)); }
       })
-      .catch(() => setGanhos(null)).finally(() => setLoadingGanhos(false));
+      .catch(avisarFalha("Não foi possível carregar seus ganhos.", () => setGanhos(null))).finally(() => setLoadingGanhos(false));
     api("GET", "/api/motoristas/extrato", null, token)
       .then(d => setExtrato(d.transacoes || []))
-      .catch(() => setExtrato([]))
+      .catch(avisarFalha("Não foi possível carregar seu extrato.", () => setExtrato([])))
       .finally(() => setLoadingExtrato(false));
   }, [token]);
 

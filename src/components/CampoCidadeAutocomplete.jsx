@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useAuth } from "../context/useAuth";
 import { api } from "../services/api";
 import { resolverUF } from "../utils/geo";
+import { avisarFalha } from "../utils/avisos";
 
 // Campo de cidade com autocomplete (Google Places, restrito a cidades via
 // GET /api/maps/autocomplete). Controlado — value/onChange ficam com quem chama,
@@ -22,7 +23,7 @@ export function CampoCidadeAutocomplete({ label = "Cidade", value, onChange, onS
     const t = setTimeout(() => {
       api("GET", `/api/maps/autocomplete?q=${encodeURIComponent(value.trim())}`, null, token)
         .then(data => { if (!cancelado) { setSugestoes(data); setAberto(data.length > 0); } })
-        .catch(() => { if (!cancelado) { setSugestoes([]); setAberto(false); } })
+        .catch(avisarFalha("Não foi possível buscar cidades agora.", () => { if (!cancelado) { setSugestoes([]); setAberto(false); } }))
         .finally(() => { if (!cancelado) setBuscando(false); });
     }, 300);
     return () => { cancelado = true; clearTimeout(t); };

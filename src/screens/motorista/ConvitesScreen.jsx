@@ -6,6 +6,7 @@ import { TIPOS_CARGA } from "../../data/catalogos";
 import { Loading } from "../../components/Loading";
 import { Avatar } from "../../components/Avatar";
 import { DesktopShell } from "../../components/DesktopShell";
+import { avisarFalha } from "../../utils/avisos";
 
 // ─────────────────────────────────────────────
 // CONVITES (Motorista — proposta inversa)
@@ -17,7 +18,7 @@ export function ConvitesScreen({ onNavigate }) {
 
   useEffect(() => {
     api("GET", "/api/fretes/convidados", null, token)
-      .then(setConvites).catch(() => setConvites([])).finally(() => setLoading(false));
+      .then(setConvites).catch(avisarFalha("Não foi possível carregar os convites.", () => setConvites([]))).finally(() => setLoading(false));
   }, [token]);
 
   const vazio = (

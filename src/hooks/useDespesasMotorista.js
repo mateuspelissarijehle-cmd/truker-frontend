@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "../context/useAuth";
 import { api, apiUpload } from "../services/api";
+import { avisarFalha } from "../utils/avisos";
 
 // Fonte única de verdade das despesas do motorista: busca a lista de despesas
 // registradas e o resumo de custos ANTT (/custos-resumo, que soma combustível +
@@ -21,12 +22,12 @@ export function useDespesasMotorista() {
 
   const carregarResumoCustos = useCallback(() => {
     api("GET", "/api/motoristas/custos-resumo", null, token)
-      .then(setResumoCustos).catch(() => setResumoCustos(null));
+      .then(setResumoCustos).catch(avisarFalha("Não foi possível carregar o resumo de custos.", () => setResumoCustos(null)));
   }, [token]);
 
   useEffect(() => {
     api("GET", "/api/motoristas/despesas", null, token)
-      .then(setDespesas).catch(() => {});
+      .then(setDespesas).catch(avisarFalha("Não foi possível carregar suas despesas."));
     carregarResumoCustos();
   }, [token, carregarResumoCustos]);
 

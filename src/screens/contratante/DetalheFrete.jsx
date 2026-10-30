@@ -7,6 +7,7 @@ import { StatusBadge } from "../../components/StatusBadge";
 import { MapaLeaflet } from "../../components/MapaLeaflet";
 import { Avatar } from "../../components/Avatar";
 import { labelCarga } from "../../data/catalogos";
+import { avisarFalha } from "../../utils/avisos";
 
 // ─────────────────────────────────────────────
 // DETALHE FRETE
@@ -36,7 +37,7 @@ export function DetalheFrete({ frete, onNavigate }) {
           setPosicaoMotorista(d.posicaoAtual || null);
           setAlvoAoVivo(d.alvo || null);
         })
-        .catch(() => {});
+        .catch(avisarFalha("Não foi possível atualizar a posição do caminhão."));
     };
     consultar();
     const interval = setInterval(consultar, 20000);
