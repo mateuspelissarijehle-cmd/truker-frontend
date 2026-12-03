@@ -6,6 +6,7 @@ import { StatusBadge } from "../../components/StatusBadge";
 import { Avatar } from "../../components/Avatar";
 import { labelCarga } from "../../data/catalogos";
 import { avisar } from "../../utils/avisos";
+import { COMISSAO_TRUKER_PERCENTUAL } from "../../utils/comissao";
 
 // ─────────────────────────────────────────────
 // DETALHE DO FRETE (MOTORISTA) — modal aberto ao clicar num card
@@ -83,7 +84,7 @@ export function DetalheFreteMotoristaModal({ frete, token, onClose, onNavigate, 
           <div className="card-title">Ganhos</div>
           <div className="info-row"><span className="info-label">Valor do frete</span><span className="info-value">{formatMoney(valorBruto)}</span></div>
           <div className="info-row">
-            <span className="info-label">Comissão TRUKER{comissaoReal ? ` (${frete.comissao_percentual_aplicado}%)` : " (estimada)"}</span>
+            <span className="info-label">Comissão TRUKER{comissaoReal ? ` (${Number(frete.comissao_percentual_aplicado)}%)` : ` (${COMISSAO_TRUKER_PERCENTUAL}%)`}</span>
             <span className="info-value" style={{ color: "var(--red)" }}>− {formatMoney(comissaoReal ? frete.valor_comissao_retida : frete.comissao_truker)}</span>
           </div>
           <div className="divider" />

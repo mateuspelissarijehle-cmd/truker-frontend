@@ -8,6 +8,7 @@ import { HistoricoPrecoRota } from "../../components/HistoricoPrecoRota";
 import { getCurrentPosition } from "../../services/geolocation";
 import { Avatar } from "../../components/Avatar";
 import { DesktopShell } from "../../components/DesktopShell";
+import { COMISSAO_TRUKER_PERCENTUAL, valorFreteParaLiquido } from "../../utils/comissao";
 
 // ─────────────────────────────────────────────
 // ACEITAR FRETE
@@ -47,7 +48,9 @@ export function AceitarFreteScreen({ frete, onNavigate }) {
     setLoading(true); setError("");
     try {
       const { lat, lng } = await capturarGPS();
-      await api("POST", `/api/fretes/${frete.id}/propor`, { valorProposto: valor, lat, lng }, token);
+      // O motorista digita o que quer RECEBER; o servidor trabalha com o valor do frete
+      // (o que o contratante paga, com os 3% do TRUKER por cima).
+      await api("POST", `/api/fretes/${frete.id}/propor`, { valorProposto: valorFreteParaLiquido(valor), lat, lng }, token);
       setPropostaEnviada(true);
     } catch (e) { setError(e.message); }
     finally { setLoading(false); }
@@ -56,7 +59,7 @@ export function AceitarFreteScreen({ frete, onNavigate }) {
   if (propostaEnviada) {
     const conteudoSucesso = (
       <>
-        <div className="alert alert-success">✅ Sua proposta de {formatMoney(parseFloat(String(valorProposta).replace(",", ".")))} foi enviada ao contratante.</div>
+        <div className="alert alert-success">✅ Sua proposta foi enviada: você recebe {formatMoney(parseFloat(String(valorProposta).replace(",", ".")))} (o contratante vê {formatMoney(valorFreteParaLiquido(parseFloat(String(valorProposta).replace(",", "."))))}, com os {COMISSAO_TRUKER_PERCENTUAL}% do TRUKER).</div>
         <p style={{ fontSize: 13, color: "var(--text3)", marginBottom: 16 }}>
           Acompanhe a resposta em <strong>Minhas Propostas</strong>. O contratante pode aceitar, recusar ou enviar uma contraproposta.
         </p>
@@ -193,18 +196,18 @@ export function AceitarFreteScreen({ frete, onNavigate }) {
           <div className="card">
             <div className="card-title">Sua proposta de valor</div>
             <p style={{ fontSize: 12, color: "var(--text3)", marginBottom: 10 }}>
-              O valor publicado para você é {formatMoney(frete.valor_motorista || 0)}. Proponha o valor que você gostaria de receber (sujeito ao piso mínimo ANTT).
+              O valor publicado para você é {formatMoney(frete.valor_motorista || 0)}. Proponha o valor que você gostaria de receber (sujeito ao piso mínimo ANTT). A comissão do TRUKER ({COMISSAO_TRUKER_PERCENTUAL}%) é somada por cima, paga pelo contratante.
             </p>
             <div className="field">
               <label>Valor proposto (o que você vai receber, R$)</label>
               <input type="number" step="0.01" placeholder={String(frete.valor_motorista || "")} value={valorProposta} onChange={e => setValorProposta(e.target.value)} />
             </div>
-            {frete.totalCustosEstimados != null && valorProposta && !isNaN(parseFloat(String(valorProposta).replace(",", "."))) && (() => {
+            {valorProposta && !isNaN(parseFloat(String(valorProposta).replace(",", "."))) && (() => {
               const seuTake = parseFloat(String(valorProposta).replace(",", "."));
-              const liquidoProposta = seuTake - frete.totalCustosEstimados;
               return (
                 <div className="alert alert-info" style={{ fontSize: 12 }}>
-                  Se aceito: você recebe {formatMoney(seuTake)} − {formatMoney(frete.totalCustosEstimados)} (combustível+desgaste) = <strong>{formatMoney(liquidoProposta)} líquido estimado</strong>
+                  Se aceito: você recebe <strong>{formatMoney(seuTake)}</strong>. O contratante vê {formatMoney(valorFreteParaLiquido(seuTake))} (inclui {COMISSAO_TRUKER_PERCENTUAL}% do TRUKER).
+                  {frete.totalCustosEstimados != null && <> Descontando {formatMoney(frete.totalCustosEstimados)} de combustível+desgaste: <strong>{formatMoney(seuTake - frete.totalCustosEstimados)} líquido estimado</strong>.</>}
                 </div>
               );
             })()}

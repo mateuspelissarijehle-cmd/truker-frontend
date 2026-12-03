@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "../../context/useAuth";
 import { api } from "../../services/api";
 import { formatMoney } from "../../utils/format";
+import { COMISSAO_TRUKER_PERCENTUAL, liquidoMotorista } from "../../utils/comissao";
 import { Loading } from "../../components/Loading";
 import { BottomNavMotorista } from "../../components/BottomNavMotorista";
 import { Avatar } from "../../components/Avatar";
@@ -75,15 +76,18 @@ export function MinhasPropostasScreen({ onNavigate }) {
       <div className="divider" />
 
       <div className="info-row">
-        <span className="info-label">Sua proposta</span>
-        <span className="info-value">{formatMoney(p.valor_motorista)}</span>
+        <span className="info-label">Sua proposta (você recebe)</span>
+        <span className="info-value">{formatMoney(liquidoMotorista(p.valor_motorista))}</span>
       </div>
       {p.valor_contratante && (
         <div className="info-row">
-          <span className="info-label">Contraproposta do contratante</span>
-          <span className="info-value price" style={{ fontSize: 18 }}>{formatMoney(p.valor_contratante)}</span>
+          <span className="info-label">Contraproposta do contratante (você recebe)</span>
+          <span className="info-value price" style={{ fontSize: 18 }}>{formatMoney(liquidoMotorista(p.valor_contratante))}</span>
         </div>
       )}
+      <p style={{ fontSize: 11, color: "var(--text3)", marginTop: 4 }}>
+        Valores já sem a comissão do TRUKER ({COMISSAO_TRUKER_PERCENTUAL}%), que é paga pelo contratante. Você nunca recebe abaixo do piso ANTT.
+      </p>
 
       {p.status === "pendente" && p.rodada === 2 && (
         <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
